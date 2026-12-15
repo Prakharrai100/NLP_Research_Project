@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Relevance Asymmetry in Persona Prompting — NLP &amp; LLM Research Lab</title>
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
 </head>
 <body>
   <div class="container">
@@ -173,9 +173,11 @@
             </div>
           </div>
 
-          <div id="lab-env-banner" class="alert alert-blue" style="margin:0 0 12px;"></div>
+          <div id="lab-env-banner" class="alert alert-blue" style="margin:0 0 12px;">
+            Ready: Use <strong>Demo Mode</strong> for recorded <code>Qwen2.5-3B-Instruct</code> traces, or paste a free Groq / OpenRouter API key below for live Qwen answers.
+          </div>
 
-          <div id="live-api-fields" style="display:none;">
+          <div id="live-api-fields">
             <div class="filter-bar">
               <span class="kpi-sub">Free Qwen Presets:</span>
               <button type="button" class="btn btn-sm btn-secondary" id="preset-groq">Groq Free Qwen3-32B</button>
@@ -312,6 +314,6 @@ The final answer is **18**.</textarea>
     </section>
   </div>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>

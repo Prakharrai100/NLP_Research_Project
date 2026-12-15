@@ -144,7 +144,7 @@ class LiveRunRequest(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 def index() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store"})
 
 
 def resolve_env_llm() -> dict[str, Any]:
@@ -256,9 +256,29 @@ def api_run_personas(req: LiveRunRequest) -> dict[str, Any]:
 
     env_cfg = resolve_env_llm()
     provider = req.provider
-    api_key = req.api_key or env_cfg["api_key"]
-    base_url = req.base_url or env_cfg["base_url"] or None
-    model = req.model or env_cfg["model"]
+    api_key = (req.api_key or "").strip() or env_cfg["api_key"]
+    base_url = (req.base_url or "").strip() or env_cfg["base_url"] or None
+    model = (req.model or "").strip() or env_cfg["model"]
+
+    # Auto-route if user pasted an API key while dropdown stayed on "demo"
+    if provider == "demo" and req.api_key and req.api_key.strip():
+        key = req.api_key.strip()
+        if key.startswith("hf_"):
+            provider = "huggingface"
+            if model == "Qwen/Qwen2.5-3B-Instruct":
+                base_url = base_url or "https://router.huggingface.co/v1/chat/completions"
+        elif key.startswith("gsk_"):
+            provider = "openai_compatible"
+            base_url = base_url or "https://api.groq.com/openai/v1"
+            if model == "Qwen/Qwen2.5-3B-Instruct":
+                model = "qwen/qwen3-32b"
+        elif key.startswith("sk-or-"):
+            provider = "openai_compatible"
+            base_url = base_url or "https://openrouter.ai/api/v1"
+            if model == "Qwen/Qwen2.5-3B-Instruct":
+                model = "qwen/qwen3.8-27b:free"
+        else:
+            provider = "openai_compatible"
 
     if provider == "demo":
         # Check if this matches one of the built-in recorded GSM8K samples

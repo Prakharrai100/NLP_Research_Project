@@ -319,60 +319,38 @@ function renderQuestions(perQuestion, filter = "all") {
     .join("");
 }
 
-function initLab(samples, overview) {
+function initLabControls() {
   const select = document.getElementById("sample-select");
-  select.innerHTML = samples.map((s, idx) => `<option value="${idx}">${esc(s.label)}</option>`).join("");
-
-  const applySample = (idx) => {
-    const s = samples[idx];
-    document.getElementById("lab-question").value = s.question;
-    document.getElementById("lab-gold").value = s.gold;
-  };
-  applySample(0);
-  select.addEventListener("change", () => applySample(Number(select.value)));
-
   const provSelect = document.getElementById("lab-provider");
-  const apiFields = document.getElementById("live-api-fields");
-  const banner = document.getElementById("lab-env-banner");
 
-  if (overview.env_live_ready && overview.env_provider !== "demo") {
-    provSelect.value = overview.env_provider;
-    document.getElementById("lab-model").value = overview.env_model || "Qwen/Qwen2.5-3B-Instruct";
-    document.getElementById("lab-base-url").value = overview.env_base_url || "";
-    banner.innerHTML = `<strong>Live Qwen Backend Active:</strong> Server configured with <code>${esc(overview.env_model)}</code> (${esc(overview.env_provider)}). Leave API Key blank to use the server token.`;
-  } else {
-    banner.innerHTML = `<strong>Demo Mode Active:</strong> Select one of the built-in GSM8K samples for recorded <code>Qwen2.5-3B-Instruct</code> answers, or switch to <strong>OpenAI-Compatible API</strong> and click <strong>Groq Free Qwen3-32B</strong> / <strong>OpenRouter Free Qwen</strong> (free API key, no credit card) for live generation on any question.`;
-  }
-
-  const toggleApiFields = () => {
-    apiFields.style.display = provSelect.value === "demo" ? "none" : "block";
-  };
-  toggleApiFields();
-  provSelect.addEventListener("change", toggleApiFields);
+  select.addEventListener("change", () => {
+    if (!DATA || !DATA.samples) return;
+    const s = DATA.samples[Number(select.value)];
+    if (s) {
+      document.getElementById("lab-question").value = s.question;
+      document.getElementById("lab-gold").value = s.gold;
+    }
+  });
 
   document.getElementById("preset-groq").addEventListener("click", () => {
     provSelect.value = "openai_compatible";
     document.getElementById("lab-base-url").value = "https://api.groq.com/openai/v1";
     document.getElementById("lab-model").value = "qwen/qwen3-32b";
-    toggleApiFields();
   });
   document.getElementById("preset-openrouter").addEventListener("click", () => {
     provSelect.value = "openai_compatible";
     document.getElementById("lab-base-url").value = "https://openrouter.ai/api/v1";
     document.getElementById("lab-model").value = "qwen/qwen3.8-27b:free";
-    toggleApiFields();
   });
   document.getElementById("preset-hf").addEventListener("click", () => {
     provSelect.value = "huggingface";
     document.getElementById("lab-base-url").value = "https://router.huggingface.co/v1/chat/completions";
     document.getElementById("lab-model").value = "Qwen/Qwen2.5-3B-Instruct";
-    toggleApiFields();
   });
   document.getElementById("preset-ollama-live").addEventListener("click", () => {
     provSelect.value = "ollama";
     document.getElementById("lab-base-url").value = "http://localhost:11434";
     document.getElementById("lab-model").value = "qwen2.5:1.5b-instruct";
-    toggleApiFields();
   });
 
   document.getElementById("run-lab-btn").addEventListener("click", async () => {
@@ -541,28 +519,59 @@ function renderLiterature(lit) {
     .join("");
 }
 
+function populateLabFromOverview(samples, overview) {
+  const select = document.getElementById("sample-select");
+  select.innerHTML = samples.map((s, idx) => `<option value="${idx}">${esc(s.label)}</option>`).join("");
+  if (samples.length > 0) {
+    document.getElementById("lab-question").value = samples[0].question;
+    document.getElementById("lab-gold").value = samples[0].gold;
+  }
+  const provSelect = document.getElementById("lab-provider");
+  const banner = document.getElementById("lab-env-banner");
+  if (overview.env_live_ready && overview.env_provider !== "demo") {
+    provSelect.value = overview.env_provider;
+    document.getElementById("lab-model").value = overview.env_model || "Qwen/Qwen2.5-3B-Instruct";
+    document.getElementById("lab-base-url").value = overview.env_base_url || "";
+    banner.innerHTML = `<strong>Live Qwen Backend Active:</strong> Server configured with <code>${esc(overview.env_model)}</code> (${esc(overview.env_provider)}). Leave API Key blank to use the server token.`;
+  } else {
+    banner.innerHTML = `<strong>Demo Mode Active:</strong> Use built-in GSM8K samples for recorded <code>Qwen2.5-3B-Instruct</code> answers, OR click <strong>Groq Free Qwen3-32B</strong> / <strong>OpenRouter Free Qwen</strong> and paste a free API key below for live Qwen answers.`;
+  }
+}
+
 async function boot() {
   initTabs();
-  const res = await fetch("/api/overview");
-  DATA = await res.json();
-
-  renderKpis(DATA.qwen3b);
-  renderAccuracySvg(DATA.qwen3b.summary.conditions);
-  renderEffectSvg(DATA.qwen3b.summary.conditions);
-  renderVerdictsAndDiagnostics(DATA.qwen3b, DATA.ollama_qwen15b);
-  renderQuestions(DATA.qwen3b.per_question, "all");
+  initLabControls();
+  initSimulator();
 
   document.querySelectorAll("[data-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-filter]").forEach((b) => b.classList.add("btn-secondary"));
       btn.classList.remove("btn-secondary");
-      renderQuestions(DATA.qwen3b.per_question, btn.dataset.filter);
+      if (DATA && DATA.qwen3b) {
+        renderQuestions(DATA.qwen3b.per_question, btn.dataset.filter);
+      }
     });
   });
 
-  initLab(DATA.samples, DATA);
-  initSimulator();
-  renderLiterature(DATA.literature);
+  try {
+    const res = await fetch("/api/overview");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    DATA = await res.json();
+
+    try { renderKpis(DATA.qwen3b); } catch (e) { console.error(e); }
+    try { renderAccuracySvg(DATA.qwen3b.summary.conditions); } catch (e) { console.error(e); }
+    try { renderEffectSvg(DATA.qwen3b.summary.conditions); } catch (e) { console.error(e); }
+    try { renderVerdictsAndDiagnostics(DATA.qwen3b, DATA.ollama_qwen15b); } catch (e) { console.error(e); }
+    try { renderQuestions(DATA.qwen3b.per_question, "all"); } catch (e) { console.error(e); }
+    try { populateLabFromOverview(DATA.samples, DATA); } catch (e) { console.error(e); }
+    try { renderLiterature(DATA.literature); } catch (e) { console.error(e); }
+  } catch (err) {
+    console.error("Overview load failed:", err);
+    const banner = document.getElementById("lab-env-banner");
+    if (banner) {
+      banner.innerHTML = `<strong>Notice:</strong> Could not load overview data (${esc(err.message)}). Live buttons still work—refresh the page if Railway just restarted.`;
+    }
+  }
 }
 
 boot();
