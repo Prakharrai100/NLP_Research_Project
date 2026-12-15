@@ -7,6 +7,12 @@ Companion repository for the accepted **ComSIA 2027** paper (Springer LNNS, Subm
 **Authors:** Prakhar Rai, Harshit Kumar Kushwaha, Kartik Kumar, Hemang Singh, Prajesh Singh Meena, Nagendra Nath Dubey  
 **Affiliation:** Department of Computer Science and Engineering (AI & ML), KIET, Ghaziabad, India
 
+### Live Deployment (Railway)
+- **Live Web UI:** https://nlpresearchproject-production.up.railway.app
+- **Interactive API Docs (Swagger):** https://nlpresearchproject-production.up.railway.app/docs
+- **Health Check:** https://nlpresearchproject-production.up.railway.app/health
+- **GitHub Repository:** https://github.com/Prakharrai100/NLP_Research_Project
+
 ---
 
 ## Key Results Summary (`Qwen/Qwen2.5-3B-Instruct`, GSM8K, N=50, Seed=42)
@@ -58,26 +64,44 @@ Companion repository for the accepted **ComSIA 2027** paper (Springer LNNS, Subm
 
 ---
 
-## Local Setup & Running
+## Run Everything from Scratch
 
+### A. Run the Web UI & API Locally
 ```bash
+git clone https://github.com/Prakharrai100/NLP_Research_Project.git
+cd NLP_Research_Project
+
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
+
 pip install -r requirements.txt
 uvicorn app:app --host 0.0.0.0 --port 8000
 ```
+Open `http://localhost:8000` (Web UI) or `http://localhost:8000/docs` (Swagger API).
 
-Open `http://localhost:8000` (UI) or `http://localhost:8000/docs` (Swagger API).
-
-Run automated tests:
-
+### B. Run Automated Tests
 ```bash
 python -m pytest -v tests/test_protocol.py
 ```
 
-### Local Ollama CLI Reproduction (Original Script)
-
+### C. Re-Export Data & Figures from the Notebook (Optional)
 ```bash
-python gsm8k_persona_reproduction.py --n 50 --model qwen2.5:1.5b-instruct --out results.json
+pip install beautifulsoup4
+python scripts/export_notebook_data.py
 ```
+
+### D. Reproduce the Full LLM Experiment from Scratch
+1. **Primary Run (`Qwen/Qwen2.5-3B-Instruct`, N=50 GSM8K, Colab T4 GPU):**
+   - Upload `nlp_researchprojectresult (2) (1) (1).ipynb` to Google Colab (`Runtime -> Change runtime type -> T4 GPU`) and click **Run all**. Takes ~10.7 minutes and outputs raw CSVs, LaTeX tables, and the 4 figures.
+2. **Local CLI Reproduction (Ollama `qwen2.5:1.5b-instruct`):**
+   ```bash
+   ollama pull qwen2.5:1.5b-instruct
+   pip install datasets requests scipy
+   python gsm8k_persona_reproduction.py --n 50 --model qwen2.5:1.5b-instruct --out results.json
+   ```
 
 ---
 
