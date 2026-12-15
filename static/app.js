@@ -475,8 +475,8 @@ function initSimulator() {
         <thead><tr><th>Metric / Verdict</th><th>Value</th><th>Interpretation</th></tr></thead>
         <tbody>
           <tr><td>Baseline / Expert / Irrelevant</td><td><code>${(d.accuracies.baseline.acc * 100).toFixed(1)}%</code> / <code>${(d.accuracies.expert.acc * 100).toFixed(1)}%</code> / <code>${(d.accuracies.irrelevant.acc * 100).toFixed(1)}%</code></td><td>&Delta;_e = ${d.accuracies.expert.delta_pp} pp, &Delta;_irr = ${d.accuracies.irrelevant.delta_pp} pp</td></tr>
-          <tr><td>Expert vs. Baseline</td><td><code>${esc(te.test)}</code>: p = <code>${te.p.toFixed(4)}</code> (McNemar p = <code>${te.mcnemar_p.toFixed(4)}</code>)</td><td>${te.significant ? "Statistically significant" : "Not significant"} (${esc(te.reason)})</td></tr>
-          <tr><td>Irrelevant vs. Baseline</td><td><code>${esc(tr.test)}</code>: p = <code>${tr.p.toFixed(4)}</code> (McNemar p = <code>${tr.mcnemar_p.toFixed(4)}</code>)</td><td>${tr.significant ? "Statistically significant" : "Not significant"} (${esc(tr.reason)})</td></tr>
+          <tr><td>Expert vs. Baseline</td><td><code>${esc(te.test)}</code>: p = <code>${te.p.toFixed(4)}</code> (McNemar p = <code>${te.mcnemar_p != null ? te.mcnemar_p.toFixed(4) : "N/A"}</code>)</td><td>${te.significant ? "Statistically significant" : "Not significant"} (${esc(te.reason)})</td></tr>
+          <tr><td>Irrelevant vs. Baseline</td><td><code>${esc(tr.test)}</code>: p = <code>${tr.p.toFixed(4)}</code> (McNemar p = <code>${tr.mcnemar_p != null ? tr.mcnemar_p.toFixed(4) : "N/A"}</code>)</td><td>${tr.significant ? "Statistically significant" : "Not significant"} (${esc(tr.reason)})</td></tr>
           <tr><td>Expertise Advantage (Eq. 2)</td><td><span class="pill ${v.expertise_advantage_eq2 === "SATISFIED" ? "pill-green" : "pill-red"}">${v.expertise_advantage_eq2}</span></td><td>Robustness (Eq. 3): <span class="pill ${v.robustness_eq3 === "SATISFIED" ? "pill-green" : "pill-red"}">${v.robustness_eq3}</span></td></tr>
           <tr><td>Relevance Asymmetry (&gamma;, Eq. 5)</td><td><strong>${v.gamma.toFixed(3)}</strong> (&delta; = ${d.delta_gamma})</td><td>${v.gamma_gt_1 ? "&gamma; &gt; 1 (irrelevant moved accuracy more than expert)" : "&gamma; &le; 1 (no asymmetry in point estimates)"}</td></tr>
           <tr><td>80% Power Minimum Detectable Drop</td><td><strong>${v.min_detectable_drop_pp ?? "N/A"} pp</strong></td><td>Smallest drop detectable with 80% power at N=${d.n}</td></tr>
@@ -521,20 +521,17 @@ function renderLiterature(lit) {
 
 function populateLabFromOverview(samples, overview) {
   const select = document.getElementById("sample-select");
-  select.innerHTML = samples.map((s, idx) => `<option value="${idx}">${esc(s.label)}</option>`).join("");
-  if (samples.length > 0) {
-    document.getElementById("lab-question").value = samples[0].question;
-    document.getElementById("lab-gold").value = samples[0].gold;
-  }
+  select.innerHTML = `<option value="">-- Optional: pick a GSM8K sample --</option>` +
+    samples.map((s, idx) => `<option value="${idx}">${esc(s.label)}</option>`).join("");
   const provSelect = document.getElementById("lab-provider");
   const banner = document.getElementById("lab-env-banner");
   if (overview.env_live_ready && overview.env_provider !== "demo") {
     provSelect.value = overview.env_provider;
     document.getElementById("lab-model").value = overview.env_model || "Qwen/Qwen2.5-3B-Instruct";
     document.getElementById("lab-base-url").value = overview.env_base_url || "";
-    banner.innerHTML = `<strong>Live Qwen Backend Active:</strong> Server configured with <code>${esc(overview.env_model)}</code> (${esc(overview.env_provider)}). Leave API Key blank to use the server token.`;
+    banner.innerHTML = `<strong>Live Qwen Backend Active:</strong> Server configured with <code>${esc(overview.env_model)}</code>. Type any question below and click <strong>Run 3-Condition Evaluation</strong> (no key needed).`;
   } else {
-    banner.innerHTML = `<strong>Demo Mode Active:</strong> Use built-in GSM8K samples for recorded <code>Qwen2.5-3B-Instruct</code> answers, OR click <strong>Groq Free Qwen3.8-27B</strong> / <strong>OpenRouter Free Qwen</strong> and paste a free API key below for live Qwen answers.`;
+    banner.innerHTML = `<strong>Type &amp; Test Ready:</strong> Type any question above, paste your Groq key (<code>gsk_...</code>) in the API Key box (or set <code>GROQ_API_KEY</code> in Railway Variables), and click <strong>Run 3-Condition Evaluation</strong>.`;
   }
 }
 

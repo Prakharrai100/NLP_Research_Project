@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Relevance Asymmetry in Persona Prompting — NLP &amp; LLM Research Lab</title>
-  <link rel="stylesheet" href="/static/styles.css?v=3" />
+  <link rel="stylesheet" href="/static/styles.css?v=4" />
 </head>
 <body>
   <div class="container">
@@ -126,80 +126,83 @@
     <section id="tab-lab" class="tab-panel">
       <div class="grid grid-2">
         <div class="card">
-          <h2>Interactive 3-Condition Persona Prompt Runner</h2>
-          <div class="form-row">
-            <div>
-              <label for="sample-select">Load GSM8K Sample (from Paper Run)</label>
-              <select id="sample-select"></select>
-            </div>
-            <div>
-              <label for="lab-gold">Gold Answer (Optional)</label>
-              <input id="lab-gold" type="number" step="any" placeholder="e.g. 18" />
-            </div>
-          </div>
-
+          <h2>Live Qwen Persona Runner (Type &amp; Test)</h2>
           <div class="mb-12">
-            <label for="lab-question">Math / Reasoning Question</label>
-            <textarea id="lab-question"></textarea>
+            <label for="lab-question">Type Your Math / Reasoning Question</label>
+            <textarea id="lab-question" placeholder="Type any question here, e.g. A train travels 60 km/h for 2.5 hours. How far does it travel?"></textarea>
           </div>
 
           <div class="form-row">
             <div>
-              <label for="lab-expert">Expert Persona (π_e)</label>
-              <input id="lab-expert" type="text" value="You are an expert mathematics tutor. Think step by step." />
+              <label for="lab-gold">Expected Gold Answer (Optional)</label>
+              <input id="lab-gold" type="number" step="any" placeholder="e.g. 150" />
             </div>
             <div>
-              <label for="lab-irrelevant">Irrelevant Persona (π_irr)</label>
-              <input id="lab-irrelevant" type="text" value="Your name is Alex and your favorite color is blue." />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div>
-              <label for="lab-placement">Injection Point</label>
-              <select id="lab-placement">
-                <option value="system">System Prompt (Production Default)</option>
-                <option value="user">User Turn (Prepend)</option>
-              </select>
-            </div>
-            <div>
-              <label for="lab-provider">Inference Backend</label>
-              <select id="lab-provider">
-                <option value="demo">Demo / Recorded Trace (Zero-API)</option>
-                <option value="huggingface">Hugging Face Router API</option>
-                <option value="openai_compatible">OpenAI-Compatible API</option>
-                <option value="ollama">Ollama (Local / Custom Host)</option>
-              </select>
+              <label for="lab-api-key">API Key / Token (Optional if set on Railway)</label>
+              <input id="lab-api-key" type="password" placeholder="Paste gsk_... or sk-or-... (leave blank if GROQ_API_KEY is set)" />
             </div>
           </div>
 
           <div id="lab-env-banner" class="alert alert-blue" style="margin:0 0 12px;">
-            Ready: Use <strong>Demo Mode</strong> for recorded <code>Qwen2.5-3B-Instruct</code> traces, or paste a free Groq / OpenRouter API key below for live Qwen answers.
+            Type a question and click <strong>Run 3-Condition Evaluation</strong>. Paste a free Groq key (<code>gsk_...</code>) or set <code>GROQ_API_KEY</code> in Railway Variables for live Qwen answers.
           </div>
 
-          <div id="live-api-fields">
-            <div class="filter-bar">
-              <span class="kpi-sub">Free Qwen Presets:</span>
-              <button type="button" class="btn btn-sm btn-secondary" id="preset-groq">Groq Free Qwen3.8-27B</button>
-              <button type="button" class="btn btn-sm btn-secondary" id="preset-openrouter">OpenRouter Free Qwen</button>
-              <button type="button" class="btn btn-sm btn-secondary" id="preset-hf">Hugging Face Router</button>
-              <button type="button" class="btn btn-sm btn-secondary" id="preset-ollama-live">Local Ollama</button>
+          <details class="mb-12">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:#1f5fd6;">Advanced: Load GSM8K Samples, Personas, Model &amp; Backend Presets</summary>
+            <div style="margin-top:12px;">
+              <div class="mb-12">
+                <label for="sample-select">Load GSM8K Sample (from Paper Run)</label>
+                <select id="sample-select"></select>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label for="lab-expert">Expert Persona (π_e)</label>
+                  <input id="lab-expert" type="text" value="You are an expert mathematics tutor. Think step by step." />
+                </div>
+                <div>
+                  <label for="lab-irrelevant">Irrelevant Persona (π_irr)</label>
+                  <input id="lab-irrelevant" type="text" value="Your name is Alex and your favorite color is blue." />
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label for="lab-placement">Injection Point</label>
+                  <select id="lab-placement">
+                    <option value="system">System Prompt (Production Default)</option>
+                    <option value="user">User Turn (Prepend)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="lab-provider">Inference Backend</label>
+                  <select id="lab-provider">
+                    <option value="demo">Auto / Demo Mode</option>
+                    <option value="openai_compatible">OpenAI-Compatible API (Groq / OpenRouter)</option>
+                    <option value="huggingface">Hugging Face Router API</option>
+                    <option value="ollama">Ollama (Local / Custom Host)</option>
+                  </select>
+                </div>
+              </div>
+              <div id="live-api-fields">
+                <div class="filter-bar">
+                  <span class="kpi-sub">Free Qwen Presets:</span>
+                  <button type="button" class="btn btn-sm btn-secondary" id="preset-groq">Groq Free Qwen3.8-27B</button>
+                  <button type="button" class="btn btn-sm btn-secondary" id="preset-openrouter">OpenRouter Free Qwen</button>
+                  <button type="button" class="btn btn-sm btn-secondary" id="preset-hf">Hugging Face Router</button>
+                  <button type="button" class="btn btn-sm btn-secondary" id="preset-ollama-live">Local Ollama</button>
+                </div>
+                <div class="form-row">
+                  <div>
+                    <label for="lab-model">Model ID</label>
+                    <input id="lab-model" type="text" value="Qwen/Qwen2.5-3B-Instruct" />
+                  </div>
+                  <div>
+                    <label for="lab-base-url">Base URL (Optional)</label>
+                    <input id="lab-base-url" type="text" placeholder="e.g. https://api.groq.com/openai/v1" />
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="form-row">
-              <div>
-                <label for="lab-model">Model ID</label>
-                <input id="lab-model" type="text" value="Qwen/Qwen2.5-3B-Instruct" />
-              </div>
-              <div>
-                <label for="lab-base-url">Base URL (Optional for HF/OpenAI)</label>
-                <input id="lab-base-url" type="text" placeholder="e.g. https://api.groq.com/openai/v1" />
-              </div>
-              <div>
-                <label for="lab-api-key">API Key / Token (Not stored)</label>
-                <input id="lab-api-key" type="password" placeholder="Optional if set via Railway env var" />
-              </div>
-            </div>
-          </div>
+          </details>
 
           <button class="btn" id="run-lab-btn">Run 3-Condition Evaluation</button>
         </div>
@@ -314,6 +317,6 @@ The final answer is **18**.</textarea>
     </section>
   </div>
 
-  <script src="/static/app.js?v=3"></script>
+  <script src="/static/app.js?v=4"></script>
 </body>
 </html>
