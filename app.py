@@ -175,7 +175,7 @@ def resolve_env_llm() -> dict[str, Any]:
 
     if not model:
         if os.getenv("GROQ_API_KEY"):
-            model = "qwen/qwen3-32b"
+            model = "qwen/qwen3.8-27b"
         elif os.getenv("OPENROUTER_API_KEY"):
             model = "qwen/qwen3.8-27b:free"
         else:
@@ -271,7 +271,7 @@ def api_run_personas(req: LiveRunRequest) -> dict[str, Any]:
             provider = "openai_compatible"
             base_url = base_url or "https://api.groq.com/openai/v1"
             if model == "Qwen/Qwen2.5-3B-Instruct":
-                model = "qwen/qwen3-32b"
+                model = "qwen/qwen3.8-27b"
         elif key.startswith("sk-or-"):
             provider = "openai_compatible"
             base_url = base_url or "https://openrouter.ai/api/v1"

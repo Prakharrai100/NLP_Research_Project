@@ -335,7 +335,7 @@ function initLabControls() {
   document.getElementById("preset-groq").addEventListener("click", () => {
     provSelect.value = "openai_compatible";
     document.getElementById("lab-base-url").value = "https://api.groq.com/openai/v1";
-    document.getElementById("lab-model").value = "qwen/qwen3-32b";
+    document.getElementById("lab-model").value = "qwen/qwen3.8-27b";
   });
   document.getElementById("preset-openrouter").addEventListener("click", () => {
     provSelect.value = "openai_compatible";
@@ -534,7 +534,7 @@ function populateLabFromOverview(samples, overview) {
     document.getElementById("lab-base-url").value = overview.env_base_url || "";
     banner.innerHTML = `<strong>Live Qwen Backend Active:</strong> Server configured with <code>${esc(overview.env_model)}</code> (${esc(overview.env_provider)}). Leave API Key blank to use the server token.`;
   } else {
-    banner.innerHTML = `<strong>Demo Mode Active:</strong> Use built-in GSM8K samples for recorded <code>Qwen2.5-3B-Instruct</code> answers, OR click <strong>Groq Free Qwen3-32B</strong> / <strong>OpenRouter Free Qwen</strong> and paste a free API key below for live Qwen answers.`;
+    banner.innerHTML = `<strong>Demo Mode Active:</strong> Use built-in GSM8K samples for recorded <code>Qwen2.5-3B-Instruct</code> answers, OR click <strong>Groq Free Qwen3.8-27B</strong> / <strong>OpenRouter Free Qwen</strong> and paste a free API key below for live Qwen answers.`;
   }
 }
 
