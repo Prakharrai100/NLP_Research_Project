@@ -147,12 +147,56 @@ def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+def resolve_env_llm() -> dict[str, Any]:
+    """Detect live LLM configuration from Railway/environment variables."""
+    api_key = (
+        os.getenv("LLM_API_KEY")
+        or os.getenv("GROQ_API_KEY")
+        or os.getenv("OPENROUTER_API_KEY")
+        or os.getenv("HF_TOKEN")
+    )
+    provider = os.getenv("LLM_PROVIDER")
+    base_url = os.getenv("LLM_BASE_URL")
+    model = os.getenv("LLM_MODEL")
+
+    if not provider:
+        if os.getenv("GROQ_API_KEY") or os.getenv("OPENROUTER_API_KEY") or os.getenv("LLM_API_KEY"):
+            provider = "openai_compatible"
+        elif os.getenv("HF_TOKEN"):
+            provider = "huggingface"
+        else:
+            provider = "demo"
+
+    if not base_url:
+        if os.getenv("GROQ_API_KEY"):
+            base_url = "https://api.groq.com/openai/v1"
+        elif os.getenv("OPENROUTER_API_KEY"):
+            base_url = "https://openrouter.ai/api/v1"
+
+    if not model:
+        if os.getenv("GROQ_API_KEY"):
+            model = "qwen/qwen3-32b"
+        elif os.getenv("OPENROUTER_API_KEY"):
+            model = "qwen/qwen3.8-27b:free"
+        else:
+            model = "Qwen/Qwen2.5-3B-Instruct"
+
+    return {
+        "live_ready": bool(api_key),
+        "provider": provider,
+        "model": model,
+        "base_url": base_url or "",
+        "api_key": api_key,
+    }
+
+
 @app.get("/health")
 def health() -> dict[str, Any]:
+    env_cfg = resolve_env_llm()
     return {
         "status": "ok",
         "service": "persona-prompting-eval",
-        "live_env_configured": bool(os.getenv("LLM_API_KEY") or os.getenv("HF_TOKEN")),
+        "live_env_configured": env_cfg["live_ready"],
     }
 
 
@@ -162,13 +206,16 @@ def get_overview() -> dict[str, Any]:
     literature = load_json("literature_comparison.json")
     ollama_path = DATA_DIR / "ollama_qwen15b_results.json"
     ollama = json.loads(ollama_path.read_text(encoding="utf-8")) if ollama_path.exists() else None
+    env_cfg = resolve_env_llm()
     return {
         "qwen3b": qwen3b,
         "ollama_qwen15b": ollama,
         "literature": literature,
         "samples": SAMPLE_QUESTIONS,
-        "env_provider": os.getenv("LLM_PROVIDER", "demo"),
-        "env_model": os.getenv("LLM_MODEL", "Qwen/Qwen2.5-3B-Instruct"),
+        "env_live_ready": env_cfg["live_ready"],
+        "env_provider": env_cfg["provider"],
+        "env_model": env_cfg["model"],
+        "env_base_url": env_cfg["base_url"],
     }
 
 
@@ -207,10 +254,11 @@ def api_run_personas(req: LiveRunRequest) -> dict[str, Any]:
     }
     diff_info = build_prompt_diff(req.question, persona_map=personas, placement=req.placement)
 
+    env_cfg = resolve_env_llm()
     provider = req.provider
-    api_key = req.api_key or os.getenv("LLM_API_KEY") or os.getenv("HF_TOKEN")
-    base_url = req.base_url or os.getenv("LLM_BASE_URL")
-    model = req.model or os.getenv("LLM_MODEL", "Qwen/Qwen2.5-3B-Instruct")
+    api_key = req.api_key or env_cfg["api_key"]
+    base_url = req.base_url or env_cfg["base_url"] or None
+    model = req.model or env_cfg["model"]
 
     if provider == "demo":
         # Check if this matches one of the built-in recorded GSM8K samples

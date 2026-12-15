@@ -319,7 +319,7 @@ function renderQuestions(perQuestion, filter = "all") {
     .join("");
 }
 
-function initLab(samples, envProvider, envModel) {
+function initLab(samples, overview) {
   const select = document.getElementById("sample-select");
   select.innerHTML = samples.map((s, idx) => `<option value="${idx}">${esc(s.label)}</option>`).join("");
 
@@ -333,15 +333,47 @@ function initLab(samples, envProvider, envModel) {
 
   const provSelect = document.getElementById("lab-provider");
   const apiFields = document.getElementById("live-api-fields");
-  if (envProvider && envProvider !== "demo") {
-    provSelect.value = envProvider;
-    document.getElementById("lab-model").value = envModel || "Qwen/Qwen2.5-3B-Instruct";
+  const banner = document.getElementById("lab-env-banner");
+
+  if (overview.env_live_ready && overview.env_provider !== "demo") {
+    provSelect.value = overview.env_provider;
+    document.getElementById("lab-model").value = overview.env_model || "Qwen/Qwen2.5-3B-Instruct";
+    document.getElementById("lab-base-url").value = overview.env_base_url || "";
+    banner.innerHTML = `<strong>Live Qwen Backend Active:</strong> Server configured with <code>${esc(overview.env_model)}</code> (${esc(overview.env_provider)}). Leave API Key blank to use the server token.`;
+  } else {
+    banner.innerHTML = `<strong>Demo Mode Active:</strong> Select one of the built-in GSM8K samples for recorded <code>Qwen2.5-3B-Instruct</code> answers, or switch to <strong>OpenAI-Compatible API</strong> and click <strong>Groq Free Qwen3-32B</strong> / <strong>OpenRouter Free Qwen</strong> (free API key, no credit card) for live generation on any question.`;
   }
+
   const toggleApiFields = () => {
     apiFields.style.display = provSelect.value === "demo" ? "none" : "block";
   };
   toggleApiFields();
   provSelect.addEventListener("change", toggleApiFields);
+
+  document.getElementById("preset-groq").addEventListener("click", () => {
+    provSelect.value = "openai_compatible";
+    document.getElementById("lab-base-url").value = "https://api.groq.com/openai/v1";
+    document.getElementById("lab-model").value = "qwen/qwen3-32b";
+    toggleApiFields();
+  });
+  document.getElementById("preset-openrouter").addEventListener("click", () => {
+    provSelect.value = "openai_compatible";
+    document.getElementById("lab-base-url").value = "https://openrouter.ai/api/v1";
+    document.getElementById("lab-model").value = "qwen/qwen3.8-27b:free";
+    toggleApiFields();
+  });
+  document.getElementById("preset-hf").addEventListener("click", () => {
+    provSelect.value = "huggingface";
+    document.getElementById("lab-base-url").value = "https://router.huggingface.co/v1/chat/completions";
+    document.getElementById("lab-model").value = "Qwen/Qwen2.5-3B-Instruct";
+    toggleApiFields();
+  });
+  document.getElementById("preset-ollama-live").addEventListener("click", () => {
+    provSelect.value = "ollama";
+    document.getElementById("lab-base-url").value = "http://localhost:11434";
+    document.getElementById("lab-model").value = "qwen2.5:1.5b-instruct";
+    toggleApiFields();
+  });
 
   document.getElementById("run-lab-btn").addEventListener("click", async () => {
     const btn = document.getElementById("run-lab-btn");
@@ -528,7 +560,7 @@ async function boot() {
     });
   });
 
-  initLab(DATA.samples, DATA.env_provider, DATA.env_model);
+  initLab(DATA.samples, DATA);
   initSimulator();
   renderLiterature(DATA.literature);
 }

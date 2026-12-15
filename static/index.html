@@ -173,7 +173,16 @@
             </div>
           </div>
 
+          <div id="lab-env-banner" class="alert alert-blue" style="margin:0 0 12px;"></div>
+
           <div id="live-api-fields" style="display:none;">
+            <div class="filter-bar">
+              <span class="kpi-sub">Free Qwen Presets:</span>
+              <button type="button" class="btn btn-sm btn-secondary" id="preset-groq">Groq Free Qwen3-32B</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="preset-openrouter">OpenRouter Free Qwen</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="preset-hf">Hugging Face Router</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="preset-ollama-live">Local Ollama</button>
+            </div>
             <div class="form-row">
               <div>
                 <label for="lab-model">Model ID</label>
@@ -184,7 +193,7 @@
                 <input id="lab-base-url" type="text" placeholder="e.g. https://api.groq.com/openai/v1" />
               </div>
               <div>
-                <label for="lab-api-key">API Key / HF Token (Not stored)</label>
+                <label for="lab-api-key">API Key / Token (Not stored)</label>
                 <input id="lab-api-key" type="password" placeholder="Optional if set via Railway env var" />
               </div>
             </div>
