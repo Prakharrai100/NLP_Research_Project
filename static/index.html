@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relevance Asymmetry in Persona Prompting — NLP &amp; LLM Research Lab</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badges">
+        <span class="badge accent">ComSIA 2027 Accepted (Springer LNNS #249)</span>
+        <span class="badge">Qwen/Qwen2.5-3B-Instruct (fp16, T=0)</span>
+        <span class="badge">GSM8K Test Split (N = 50, Seed = 42)</span>
+        <span class="badge">Reproducible Protocol (Algorithm 1 &amp; Eqs. 1–6)</span>
+      </div>
+      <h1>The Relevance Asymmetry in Persona Prompting: Model Behaviour &amp; Evaluation Lab</h1>
+      <p>
+        Prakhar Rai, Harshit Kumar Kushwaha, Kartik Kumar, Hemang Singh, Prajesh Singh Meena, Nagendra Nath Dubey
+        &bull; Dept. of CSE (AI &amp; ML), KIET Ghaziabad
+      </p>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview">1. Model Behaviour &amp; Results</button>
+      <button class="tab-btn" data-tab="questions">2. Per-Question Explorer (N=50)</button>
+      <button class="tab-btn" data-tab="lab">3. Live Persona Lab &amp; Extractor</button>
+      <button class="tab-btn" data-tab="simulator">4. Statistical Protocol Simulator</button>
+      <button class="tab-btn" data-tab="literature">5. Literature &amp; Paper Analysis</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="grid grid-4" id="kpi-grid"></div>
+
+      <div class="alert alert-amber" id="power-banner"></div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Accuracy by Persona Condition (95% Wilson CI)</h2>
+          <div id="chart-accuracy" class="svg-wrap"></div>
+        </div>
+        <div class="card">
+          <h2>Effect Size vs. Baseline (Paired Bootstrap 95% CI)</h2>
+          <div id="chart-effect" class="svg-wrap"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2 mt-16">
+        <div class="card">
+          <h2>Normative Framework Verdicts &amp; Statistical Tests</h2>
+          <div id="verdicts-table"></div>
+        </div>
+        <div class="card">
+          <h2>Format-Adherence &amp; Token Diagnostics (Key Behavioural Finding)</h2>
+          <div id="diagnostics-panel"></div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <h2>Cross-Model Reproduction Check (Colab Qwen2.5-3B vs. Local Ollama Qwen2.5-1.5B)</h2>
+        <div id="cross-model-panel"></div>
+      </div>
+
+      <div class="card mt-16">
+        <h2>Original Notebook Figures (<code>Qwen/Qwen2.5-3B-Instruct</code>, N=50)</h2>
+        <div class="grid grid-2">
+          <div>
+            <p class="kpi-label">Combined 7-Panel Evaluation Dashboard</p>
+            <img class="fig-img" src="/static/figures/persona_dashboard.png" alt="7-panel Persona Evaluation Dashboard" />
+          </div>
+          <div class="grid">
+            <div>
+              <p class="kpi-label">Accuracy (95% Wilson CI)</p>
+              <img class="fig-img" src="/static/figures/persona_accuracy.png" alt="GSM8K Accuracy by Persona Condition" />
+            </div>
+            <div>
+              <p class="kpi-label">Effect Size vs. Baseline</p>
+              <img class="fig-img" src="/static/figures/persona_effect.png" alt="Persona Effect vs Baseline" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PER-QUESTION EXPLORER -->
+    <section id="tab-questions" class="tab-panel">
+      <div class="card">
+        <h2>50-Question Correctness Heatmap (GSM8K Test Split, Seed 42)</h2>
+        <p class="kpi-sub mb-12">
+          Green = Correct, Red = Incorrect. Click any filter below to inspect discordant pairs
+          (<code>b=3, c=0</code> for Expert; <code>b=1, c=3</code> for Irrelevant).
+        </p>
+        <div id="heatmap-container"></div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="filter-bar">
+          <button class="btn btn-sm" data-filter="all">All 50</button>
+          <button class="btn btn-sm btn-secondary" data-filter="discordant">Discordant Only (6)</button>
+          <button class="btn btn-sm btn-secondary" data-filter="base_wrong">Baseline Wrong (6)</button>
+          <button class="btn btn-sm btn-secondary" data-filter="irr_hurt">Irrelevant Hurt (3)</button>
+          <button class="btn btn-sm btn-secondary" data-filter="all_wrong">All Conditions Wrong (3)</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="questions-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>GSM8K ID</th>
+                <th>Gold</th>
+                <th>Baseline</th>
+                <th>Expert</th>
+                <th>Irrelevant</th>
+                <th>Discordant Pattern</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE PERSONA LAB & EXTRACTOR -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Interactive 3-Condition Persona Prompt Runner</h2>
+          <div class="form-row">
+            <div>
+              <label for="sample-select">Load GSM8K Sample (from Paper Run)</label>
+              <select id="sample-select"></select>
+            </div>
+            <div>
+              <label for="lab-gold">Gold Answer (Optional)</label>
+              <input id="lab-gold" type="number" step="any" placeholder="e.g. 18" />
+            </div>
+          </div>
+
+          <div class="mb-12">
+            <label for="lab-question">Math / Reasoning Question</label>
+            <textarea id="lab-question"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="lab-expert">Expert Persona (π_e)</label>
+              <input id="lab-expert" type="text" value="You are an expert mathematics tutor. Think step by step." />
+            </div>
+            <div>
+              <label for="lab-irrelevant">Irrelevant Persona (π_irr)</label>
+              <input id="lab-irrelevant" type="text" value="Your name is Alex and your favorite color is blue." />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="lab-placement">Injection Point</label>
+              <select id="lab-placement">
+                <option value="system">System Prompt (Production Default)</option>
+                <option value="user">User Turn (Prepend)</option>
+              </select>
+            </div>
+            <div>
+              <label for="lab-provider">Inference Backend</label>
+              <select id="lab-provider">
+                <option value="demo">Demo / Recorded Trace (Zero-API)</option>
+                <option value="huggingface">Hugging Face Router API</option>
+                <option value="openai_compatible">OpenAI-Compatible API</option>
+                <option value="ollama">Ollama (Local / Custom Host)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="live-api-fields" style="display:none;">
+            <div class="form-row">
+              <div>
+                <label for="lab-model">Model ID</label>
+                <input id="lab-model" type="text" value="Qwen/Qwen2.5-3B-Instruct" />
+              </div>
+              <div>
+                <label for="lab-base-url">Base URL (Optional for HF/OpenAI)</label>
+                <input id="lab-base-url" type="text" placeholder="e.g. https://api.groq.com/openai/v1" />
+              </div>
+              <div>
+                <label for="lab-api-key">API Key / HF Token (Not stored)</label>
+                <input id="lab-api-key" type="password" placeholder="Optional if set via Railway env var" />
+              </div>
+            </div>
+          </div>
+
+          <button class="btn" id="run-lab-btn">Run 3-Condition Evaluation</button>
+        </div>
+
+        <div class="card">
+          <h2>5-Priority Deterministic Answer Extraction Tester</h2>
+          <p class="kpi-sub mb-12">
+            Tests the exact extraction hierarchy from Cell 8:
+            <code>1. ####</code> &rarr; <code>2. \boxed{}</code> &rarr; <code>3. final answer is</code> &rarr;
+            <code>4. answer is</code> &rarr; <code>5. lastline_fallback</code>.
+          </p>
+          <div class="mb-12">
+            <label for="ext-text">Raw Model Response</label>
+            <textarea id="ext-text">Step 1: Let initial vacuums be x.
+After green house: (2/3)x.
+After red house: (2/3)x - 2.
+After orange house: 0.5 * ((2/3)x - 2) = 5 => x = 18.
+The final answer is **18**.</textarea>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="ext-gold">Expected Gold Answer</label>
+              <input id="ext-gold" type="number" step="any" value="18" />
+            </div>
+            <div>
+              <label for="ext-fallback">Last-Line Fallback</label>
+              <select id="ext-fallback">
+                <option value="true">Enabled</option>
+                <option value="false">Disabled</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn" id="run-ext-btn">Extract &amp; Verify</button>
+          <div id="ext-result" class="mt-16"></div>
+        </div>
+      </div>
+
+      <div id="lab-results" class="mt-16"></div>
+    </section>
+
+    <!-- TAB 4: STATISTICAL PROTOCOL SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel">
+      <div class="card">
+        <h2>Interactive Algorithm 1 &amp; Relevance-Asymmetry Calculator (Eqs. 1–6)</h2>
+        <div class="filter-bar">
+          <span class="kpi-sub">Presets:</span>
+          <button class="btn btn-sm btn-secondary" id="preset-paper">Paper Run (Qwen2.5-3B, N=50)</button>
+          <button class="btn btn-sm btn-secondary" id="preset-ollama">Local Check (Qwen2.5-1.5B, N=5)</button>
+          <button class="btn btn-sm btn-secondary" id="preset-asymmetry">Large-Scale Asymmetry (N=500)</button>
+        </div>
+        <div class="form-row">
+          <div><label for="sim-n">Questions (N)</label><input id="sim-n" type="number" value="50" /></div>
+          <div><label for="sim-kb">Baseline Correct (k_b)</label><input id="sim-kb" type="number" value="44" /></div>
+          <div><label for="sim-ke">Expert Correct (k_e)</label><input id="sim-ke" type="number" value="47" /></div>
+          <div><label for="sim-kr">Irrelevant Correct (k_irr)</label><input id="sim-kr" type="number" value="42" /></div>
+        </div>
+        <div class="form-row">
+          <div><label for="sim-be">Expert Discordant b (Exp only)</label><input id="sim-be" type="number" value="3" /></div>
+          <div><label for="sim-ce">Expert Discordant c (Base only)</label><input id="sim-ce" type="number" value="0" /></div>
+          <div><label for="sim-br">Irrelevant Discordant b (Irr only)</label><input id="sim-br" type="number" value="1" /></div>
+          <div><label for="sim-cr">Irrelevant Discordant c (Base only)</label><input id="sim-cr" type="number" value="3" /></div>
+        </div>
+        <button class="btn" id="run-sim-btn">Compute Protocol Verdicts</button>
+        <div id="sim-output" class="mt-16"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LITERATURE & PAPER ANALYSIS -->
+    <section id="tab-literature" class="tab-panel">
+      <div class="card">
+        <h2>Comparison with Existing Systems (Table 2 of Paper, 2023–2026)</h2>
+        <div style="overflow-x:auto;">
+          <table id="literature-table">
+            <thead>
+              <tr>
+                <th>Study</th>
+                <th>Year</th>
+                <th>Model / Setting</th>
+                <th>Persona Manipulation</th>
+                <th>Injection</th>
+                <th>Main Result</th>
+                <th>Asymmetry Alignment</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-2 mt-16">
+        <div class="card">
+          <h2>Key Model &amp; Research Findings</h2>
+          <ul>
+            <li><strong>Null Hypothesis Cannot Be Rejected at N=50:</strong> Baseline <code>88.0%</code> (44/50), Expert <code>94.0%</code> (+6.0 pp, Fisher <code>p=0.487</code>, McNemar <code>p=0.250</code>), Irrelevant <code>84.0%</code> (-4.0 pp, z-test <code>p=0.564</code>, McNemar <code>p=0.625</code>).</li>
+            <li><strong>Reverse Point-Estimate Ratio (&gamma; = 0.667):</strong> In this run, <code>|&Delta;_e| = 0.060</code> exceeded <code>|&Delta;_irr| = 0.040</code>, so <code>&gamma; = 0.667 &le; 1</code>, illustrating why small-N checks cannot confirm or refute population-level relevance asymmetry.</li>
+            <li><strong>CoT Confound Isolation:</strong> Supplementary condition <code>expert_no_cot</code> dropped <em>"Think step by step."</em> and still achieved <code>92.0%</code> (46/50, <code>p=0.741</code>, McNemar <code>p=0.500</code>), retaining 2 of the 3 baseline fixes.</li>
+            <li><strong>Format-Adherence Shift:</strong> Baseline and Irrelevant relied on <code>\boxed{}</code> 46/50 times and used <code>####</code> only 3/50 and 2/50 times; Expert and Expert (no CoT) followed <code>####</code> 14/50 and 11/50 times with 0 truncations under Expert.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Normative Framework Equations (Eqs. 1–6)</h2>
+          <ul>
+            <li><strong>Eq. (1) Accuracy:</strong> <code>A_c = (1/N) &Sigma; 1[extract(f_&theta;(&pi;_c, q_i)) = y_i]</code></li>
+            <li><strong>Eq. (2) Expertise Advantage:</strong> <code>&Delta;_e &ge; -&epsilon;</code> or <code>p_e &ge; &alpha;</code> (<code>&alpha;=0.05, &epsilon;=0</code>)</li>
+            <li><strong>Eq. (3) Robustness:</strong> <code>p_irr &ge; &alpha;</code>; task-suite violation rate <code>&rho; = |{t &isin; T: p_irr^(t) &lt; &alpha;}| / |T|</code></li>
+            <li><strong>Eq. (4) Fidelity:</strong> <code>&ell;_1 &lt; &ell;_2 &rArr; A(&ell;_1) &le; A(&ell;_2)</code> (requires &ge;2 ordered strength levels)</li>
+            <li><strong>Eq. (5) Relevance Asymmetry:</strong> <code>&gamma; = |&Delta;_irr| / max(|&Delta;_e|, &delta;)</code> with <code>&delta; = 1/N</code></li>
+            <li><strong>Eq. (6) Significance Fallback:</strong> Two-proportion z-test if min cell &ge; 5, else Fisher's exact + paired McNemar supplement</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

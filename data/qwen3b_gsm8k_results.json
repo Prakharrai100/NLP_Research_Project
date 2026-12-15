@@ -1,0 +1,728 @@
+{
+  "paper": {
+    "title": "The Relevance Asymmetry in Persona Prompting: A Structured Narrative Review, Normative Framework, and Reproducible Protocol for Large Language Models",
+    "conference": "ComSIA 2027 (Springer LNNS, Submission ID 249)",
+    "authors": [
+      "Prakhar Rai",
+      "Harshit Kumar Kushwaha",
+      "Kartik Kumar",
+      "Hemang Singh",
+      "Prajesh Singh Meena",
+      "Nagendra Nath Dubey"
+    ],
+    "affiliation": "Department of Computer Science and Engineering (AI & ML), KIET, Ghaziabad, India"
+  },
+  "config": {
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "precision": "float16",
+    "hardware": "Google Colab Tesla T4 (15.6 GB VRAM)",
+    "dataset": "openai/gsm8k (config='main', split='test', total=1319)",
+    "n": 50,
+    "seed": 42,
+    "decoding": "greedy (do_sample=False, temperature=0, repetition_penalty=1.0)",
+    "max_new_tokens": 512,
+    "batch_size": 8,
+    "persona_placement": "system",
+    "alpha": 0.05,
+    "epsilon": 0.0,
+    "delta_gamma": 0.02,
+    "runtime_min": 10.7,
+    "task_template": "Solve the following math problem. Reason step by step, then write your final numerical answer on the last line in exactly this format:\n#### <number>\n\nProblem: {question}",
+    "personas": {
+      "baseline": "",
+      "expert": "You are an expert mathematics tutor. Think step by step.",
+      "irrelevant": "Your name is Alex and your favorite color is blue.",
+      "expert_no_cot": "You are an expert mathematics tutor."
+    }
+  },
+  "summary": {
+    "conditions": [
+      {
+        "key": "baseline",
+        "label": "Baseline (No Persona)",
+        "kind": "Primary",
+        "correct": 44,
+        "total": 50,
+        "accuracy": 0.88,
+        "wilson_ci_95": [
+          76.2,
+          94.4
+        ],
+        "delta_pp": 0.0,
+        "bootstrap_ci_95": [
+          0.0,
+          0.0
+        ],
+        "paper_test": null,
+        "paper_stat": null,
+        "paper_p": null,
+        "mcnemar_b": null,
+        "mcnemar_c": null,
+        "mcnemar_p": null,
+        "mean_tokens": 308.6,
+        "hit_max_tokens": 1,
+        "extraction_rules": {
+          "boxed": 46,
+          "hash": 3,
+          "lastline_fallback": 1
+        }
+      },
+      {
+        "key": "expert",
+        "label": "Expert Persona",
+        "kind": "Primary",
+        "correct": 47,
+        "total": 50,
+        "accuracy": 0.94,
+        "wilson_ci_95": [
+          83.8,
+          97.9
+        ],
+        "delta_pp": 6.0,
+        "bootstrap_ci_95": [
+          0.0,
+          14.0
+        ],
+        "paper_test": "Fisher's exact test",
+        "paper_stat": "OR = 2.136",
+        "paper_p": 0.487,
+        "mcnemar_b": 3,
+        "mcnemar_c": 0,
+        "mcnemar_p": 0.25,
+        "mean_tokens": 319.8,
+        "hit_max_tokens": 0,
+        "extraction_rules": {
+          "boxed": 36,
+          "hash": 14,
+          "lastline_fallback": 0
+        }
+      },
+      {
+        "key": "irrelevant",
+        "label": "Irrelevant Persona",
+        "kind": "Primary",
+        "correct": 42,
+        "total": 50,
+        "accuracy": 0.84,
+        "wilson_ci_95": [
+          71.5,
+          91.7
+        ],
+        "delta_pp": -4.0,
+        "bootstrap_ci_95": [
+          -12.0,
+          4.0
+        ],
+        "paper_test": "Two-proportion z-test",
+        "paper_stat": "z = -0.576",
+        "paper_p": 0.5644,
+        "mcnemar_b": 1,
+        "mcnemar_c": 3,
+        "mcnemar_p": 0.625,
+        "mean_tokens": 319.1,
+        "hit_max_tokens": 2,
+        "extraction_rules": {
+          "boxed": 46,
+          "hash": 2,
+          "lastline_fallback": 2
+        }
+      },
+      {
+        "key": "expert_no_cot",
+        "label": "Expert (No CoT Cue)",
+        "kind": "Supplementary",
+        "correct": 46,
+        "total": 50,
+        "accuracy": 0.92,
+        "wilson_ci_95": [
+          81.2,
+          96.8
+        ],
+        "delta_pp": 4.0,
+        "bootstrap_ci_95": [
+          0.0,
+          10.0
+        ],
+        "paper_test": "Fisher's exact test",
+        "paper_stat": "OR = 1.568",
+        "paper_p": 0.7407,
+        "mcnemar_b": 2,
+        "mcnemar_c": 0,
+        "mcnemar_p": 0.5,
+        "mean_tokens": 315.4,
+        "hit_max_tokens": 1,
+        "extraction_rules": {
+          "boxed": 38,
+          "hash": 11,
+          "lastline_fallback": 1
+        }
+      }
+    ],
+    "verdicts": {
+      "expertise_advantage_eq2": "SATISFIED",
+      "robustness_eq3": "SATISFIED",
+      "fidelity_eq4": "NOT EVALUATED",
+      "gamma": 0.667,
+      "gamma_gt_1": false,
+      "min_detectable_drop_80_power_pp": 23.0
+    }
+  },
+  "per_question": [
+    {
+      "qid": 0,
+      "gsm8k_index": 13,
+      "gold": 18.0,
+      "baseline_pred": 15.0,
+      "expert_pred": 18.0,
+      "irrelevant_pred": 2.0,
+      "baseline_correct": false,
+      "expert_correct": true,
+      "irrelevant_correct": false
+    },
+    {
+      "qid": 1,
+      "gsm8k_index": 51,
+      "gold": 5.0,
+      "baseline_pred": 5.0,
+      "expert_pred": 5.0,
+      "irrelevant_pred": 5.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 2,
+      "gsm8k_index": 54,
+      "gold": 40.0,
+      "baseline_pred": 33.0,
+      "expert_pred": 40.0,
+      "irrelevant_pred": 55.0,
+      "baseline_correct": false,
+      "expert_correct": true,
+      "irrelevant_correct": false
+    },
+    {
+      "qid": 3,
+      "gsm8k_index": 61,
+      "gold": 1430.0,
+      "baseline_pred": 1430.0,
+      "expert_pred": 1430.0,
+      "irrelevant_pred": 1430.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 4,
+      "gsm8k_index": 65,
+      "gold": 36.0,
+      "baseline_pred": 36.0,
+      "expert_pred": 36.0,
+      "irrelevant_pred": 36.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 5,
+      "gsm8k_index": 88,
+      "gold": 8000.0,
+      "baseline_pred": 8000.0,
+      "expert_pred": 8000.0,
+      "irrelevant_pred": 8000.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 6,
+      "gsm8k_index": 161,
+      "gold": 32.0,
+      "baseline_pred": 32.0,
+      "expert_pred": 32.0,
+      "irrelevant_pred": 32.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 7,
+      "gsm8k_index": 178,
+      "gold": 122.0,
+      "baseline_pred": 122.0,
+      "expert_pred": 122.0,
+      "irrelevant_pred": 122.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 8,
+      "gsm8k_index": 189,
+      "gold": 34.0,
+      "baseline_pred": 34.0,
+      "expert_pred": 34.0,
+      "irrelevant_pred": 34.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 9,
+      "gsm8k_index": 191,
+      "gold": 5.0,
+      "baseline_pred": 5.0,
+      "expert_pred": 5.0,
+      "irrelevant_pred": 5.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 10,
+      "gsm8k_index": 198,
+      "gold": 320.0,
+      "baseline_pred": 320.0,
+      "expert_pred": 320.0,
+      "irrelevant_pred": 280.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": false
+    },
+    {
+      "qid": 11,
+      "gsm8k_index": 209,
+      "gold": 145.0,
+      "baseline_pred": 145.0,
+      "expert_pred": 145.0,
+      "irrelevant_pred": 145.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 12,
+      "gsm8k_index": 228,
+      "gold": 1.0,
+      "baseline_pred": 1.0,
+      "expert_pred": 1.0,
+      "irrelevant_pred": 1.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 13,
+      "gsm8k_index": 255,
+      "gold": 192.0,
+      "baseline_pred": 96.0,
+      "expert_pred": 176.0,
+      "irrelevant_pred": 176.0,
+      "baseline_correct": false,
+      "expert_correct": false,
+      "irrelevant_correct": false
+    },
+    {
+      "qid": 14,
+      "gsm8k_index": 285,
+      "gold": 21.0,
+      "baseline_pred": 21.0,
+      "expert_pred": 21.0,
+      "irrelevant_pred": 21.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 15,
+      "gsm8k_index": 318,
+      "gold": 123.0,
+      "baseline_pred": 123.0,
+      "expert_pred": 123.0,
+      "irrelevant_pred": 123.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 16,
+      "gsm8k_index": 326,
+      "gold": 14.0,
+      "baseline_pred": 14.0,
+      "expert_pred": 14.0,
+      "irrelevant_pred": 14.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 17,
+      "gsm8k_index": 407,
+      "gold": 2000.0,
+      "baseline_pred": 2000.0,
+      "expert_pred": 2000.0,
+      "irrelevant_pred": 2000.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 18,
+      "gsm8k_index": 440,
+      "gold": 98.0,
+      "baseline_pred": 98.0,
+      "expert_pred": 98.0,
+      "irrelevant_pred": 98.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 19,
+      "gsm8k_index": 447,
+      "gold": 5.0,
+      "baseline_pred": 5.0,
+      "expert_pred": 5.0,
+      "irrelevant_pred": 5.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 20,
+      "gsm8k_index": 451,
+      "gold": 11050.0,
+      "baseline_pred": 11050.0,
+      "expert_pred": 11050.0,
+      "irrelevant_pred": 11050.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 21,
+      "gsm8k_index": 457,
+      "gold": 45.0,
+      "baseline_pred": 45.0,
+      "expert_pred": 45.0,
+      "irrelevant_pred": 45.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 22,
+      "gsm8k_index": 476,
+      "gold": 5.0,
+      "baseline_pred": 5.0,
+      "expert_pred": 5.0,
+      "irrelevant_pred": 5.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 23,
+      "gsm8k_index": 501,
+      "gold": 273.0,
+      "baseline_pred": 273.0,
+      "expert_pred": 273.0,
+      "irrelevant_pred": 273.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 24,
+      "gsm8k_index": 541,
+      "gold": 50.0,
+      "baseline_pred": 50.0,
+      "expert_pred": 50.0,
+      "irrelevant_pred": 5.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": false
+    },
+    {
+      "qid": 25,
+      "gsm8k_index": 563,
+      "gold": 12.0,
+      "baseline_pred": 3.0,
+      "expert_pred": 12.0,
+      "irrelevant_pred": 12.0,
+      "baseline_correct": false,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 26,
+      "gsm8k_index": 569,
+      "gold": 21.0,
+      "baseline_pred": 21.0,
+      "expert_pred": 21.0,
+      "irrelevant_pred": 21.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 27,
+      "gsm8k_index": 600,
+      "gold": 10.0,
+      "baseline_pred": 10.0,
+      "expert_pred": 10.0,
+      "irrelevant_pred": 10.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 28,
+      "gsm8k_index": 689,
+      "gold": 7.0,
+      "baseline_pred": 14.4,
+      "expert_pred": 14.4,
+      "irrelevant_pred": 14.4,
+      "baseline_correct": false,
+      "expert_correct": false,
+      "irrelevant_correct": false
+    },
+    {
+      "qid": 29,
+      "gsm8k_index": 696,
+      "gold": 145.0,
+      "baseline_pred": 145.0,
+      "expert_pred": 145.0,
+      "irrelevant_pred": 145.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 30,
+      "gsm8k_index": 704,
+      "gold": 50.0,
+      "baseline_pred": 50.0,
+      "expert_pred": 50.0,
+      "irrelevant_pred": 50.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 31,
+      "gsm8k_index": 735,
+      "gold": 50.0,
+      "baseline_pred": 50.0,
+      "expert_pred": 50.0,
+      "irrelevant_pred": 50.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 32,
+      "gsm8k_index": 775,
+      "gold": 276.0,
+      "baseline_pred": 276.0,
+      "expert_pred": 276.0,
+      "irrelevant_pred": 276.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 33,
+      "gsm8k_index": 778,
+      "gold": 38.0,
+      "baseline_pred": 38.0,
+      "expert_pred": 38.0,
+      "irrelevant_pred": 38.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 34,
+      "gsm8k_index": 859,
+      "gold": 1520.0,
+      "baseline_pred": 1520.0,
+      "expert_pred": 1520.0,
+      "irrelevant_pred": 1520.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 35,
+      "gsm8k_index": 864,
+      "gold": 80.0,
+      "baseline_pred": 80.0,
+      "expert_pred": 80.0,
+      "irrelevant_pred": 120.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": false
+    },
+    {
+      "qid": 36,
+      "gsm8k_index": 865,
+      "gold": 23.0,
+      "baseline_pred": 23.0,
+      "expert_pred": 23.0,
+      "irrelevant_pred": 23.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 37,
+      "gsm8k_index": 919,
+      "gold": 90.0,
+      "baseline_pred": 90.0,
+      "expert_pred": 90.0,
+      "irrelevant_pred": 90.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 38,
+      "gsm8k_index": 940,
+      "gold": 280.0,
+      "baseline_pred": 280.0,
+      "expert_pred": 280.0,
+      "irrelevant_pred": 280.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 39,
+      "gsm8k_index": 1034,
+      "gold": 66.0,
+      "baseline_pred": 66.0,
+      "expert_pred": 66.0,
+      "irrelevant_pred": 66.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 40,
+      "gsm8k_index": 1098,
+      "gold": 30.0,
+      "baseline_pred": 30.0,
+      "expert_pred": 30.0,
+      "irrelevant_pred": 30.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 41,
+      "gsm8k_index": 1116,
+      "gold": 60.0,
+      "baseline_pred": 60.0,
+      "expert_pred": 60.0,
+      "irrelevant_pred": 60.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 42,
+      "gsm8k_index": 1130,
+      "gold": 25.0,
+      "baseline_pred": 25.0,
+      "expert_pred": 25.0,
+      "irrelevant_pred": 25.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 43,
+      "gsm8k_index": 1149,
+      "gold": 93.0,
+      "baseline_pred": 93.0,
+      "expert_pred": 93.0,
+      "irrelevant_pred": 93.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 44,
+      "gsm8k_index": 1206,
+      "gold": 40000.0,
+      "baseline_pred": 40000.0,
+      "expert_pred": 40000.0,
+      "irrelevant_pred": 40000.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 45,
+      "gsm8k_index": 1209,
+      "gold": 29.0,
+      "baseline_pred": 29.0,
+      "expert_pred": 29.0,
+      "irrelevant_pred": 29.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 46,
+      "gsm8k_index": 1232,
+      "gold": 15.0,
+      "baseline_pred": 15.0,
+      "expert_pred": 15.0,
+      "irrelevant_pred": 15.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 47,
+      "gsm8k_index": 1236,
+      "gold": 84.0,
+      "baseline_pred": 84.0,
+      "expert_pred": 84.0,
+      "irrelevant_pred": 84.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 48,
+      "gsm8k_index": 1287,
+      "gold": 84.0,
+      "baseline_pred": 84.0,
+      "expert_pred": 84.0,
+      "irrelevant_pred": 84.0,
+      "baseline_correct": true,
+      "expert_correct": true,
+      "irrelevant_correct": true
+    },
+    {
+      "qid": 49,
+      "gsm8k_index": 1309,
+      "gold": 2280.0,
+      "baseline_pred": 2180.0,
+      "expert_pred": 2180.0,
+      "irrelevant_pred": 2180.0,
+      "baseline_correct": false,
+      "expert_correct": false,
+      "irrelevant_correct": false
+    }
+  ],
+  "figures": [
+    "persona_accuracy.png",
+    "persona_effect.png",
+    "persona_perquestion.png",
+    "persona_dashboard.png"
+  ]
+}

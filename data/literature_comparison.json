@@ -1,0 +1,83 @@
+[
+  {
+    "study": "Salewski et al. [16]",
+    "year": 2023,
+    "model_setting": "Reasoning, vision-language tasks",
+    "manipulation": "Experts vs. non-experts; demographic identities",
+    "injection_point": "User turn",
+    "main_result": "Domain-matched role helps; unrelated identities expose gender/demographic bias.",
+    "supports_asymmetry": "Yes"
+  },
+  {
+    "study": "Kong et al. [11]",
+    "year": 2024,
+    "model_setting": "12 reasoning datasets (incl. GSM8K, AQuA)",
+    "manipulation": "Task-matched role-play prompting",
+    "injection_point": "User turn",
+    "main_result": "Role-play beats Zero-Shot-CoT on most reasoning datasets.",
+    "supports_asymmetry": "Partial (positive expert effect)"
+  },
+  {
+    "study": "Zheng et al. [28]",
+    "year": 2024,
+    "model_setting": "4 LLM families; 2,410 factual questions",
+    "manipulation": "162 system-prompt personas",
+    "injection_point": "System prompt",
+    "main_result": "No persona reliably beats the no-persona control baseline.",
+    "supports_asymmetry": "Yes (null expert gain)"
+  },
+  {
+    "study": "Basil et al. [1]",
+    "year": 2025,
+    "model_setting": "6 models; GPQA Diamond, MMLU-Pro",
+    "manipulation": "In-domain, mismatched, low-knowledge personas",
+    "injection_point": "System prompt",
+    "main_result": "No significant gain from experts; mismatched roles can lower accuracy.",
+    "supports_asymmetry": "Yes"
+  },
+  {
+    "study": "Luz de Araujo et al. [14]",
+    "year": 2025,
+    "model_setting": "9 open models; 27 tasks; >21,000 items",
+    "manipulation": "Experts; irrelevant name, favorite color",
+    "injection_point": "System / prompt",
+    "main_result": "Experts rarely hurt (EA holds); irrelevant details cut accuracy by up to ~30 pp (up to 59% violation rate).",
+    "supports_asymmetry": "Yes (core framework)"
+  },
+  {
+    "study": "Iadisernia & Camassa [8]",
+    "year": 2025,
+    "model_setting": "Macroeconomic forecasting",
+    "manipulation": "2,368 synthetic economist personas",
+    "injection_point": "System prompt",
+    "main_result": "No improvement over baseline; forecasts converge across personas.",
+    "supports_asymmetry": "Yes (null expert gain)"
+  },
+  {
+    "study": "Xu et al. [25]",
+    "year": 2025,
+    "model_setting": "3 LLMs; MMLU, GPQA",
+    "manipulation": "Expert, layperson, demographic personas",
+    "injection_point": "Prompt",
+    "main_result": "Accuracy stays largely unchanged while stated confidence shifts in stereotyped ways.",
+    "supports_asymmetry": "Yes (calibration asymmetry)"
+  },
+  {
+    "study": "Frohling et al. [4]",
+    "year": 2026,
+    "model_setting": "Population opinion alignment",
+    "manipulation": "Curated demographics + prior opinion distributions",
+    "injection_point": "Prompt",
+    "main_result": "Curated multi-attribute personas improve population alignment.",
+    "supports_asymmetry": "Contextualizes (alignment vs. accuracy)"
+  },
+  {
+    "study": "This Work (Rai et al.)",
+    "year": 2026,
+    "model_setting": "Qwen2.5-3B-Instruct (fp16); GSM8K, N=50, seed=42",
+    "manipulation": "Baseline vs. Expert vs. Irrelevant (+ Expert no-CoT)",
+    "injection_point": "System prompt",
+    "main_result": "88.0% / 94.0% / 84.0% (not significant: Fisher p=0.487, z p=0.564; McNemar p=0.250/0.625); gamma=0.667; low power (MDD=23 pp).",
+    "supports_asymmetry": "Inconclusive (underpowered N=50)"
+  }
+]

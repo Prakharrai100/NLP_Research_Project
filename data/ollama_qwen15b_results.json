@@ -1,0 +1,54 @@
+{
+  "model": "qwen2.5:1.5b-instruct",
+  "n": 5,
+  "seed": 42,
+  "baseline": {
+    "correct": 2,
+    "n": 5,
+    "accuracy": 0.4,
+    "seconds": 19.710065364837646,
+    "flags": [
+      true,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "expert": {
+    "correct": 3,
+    "n": 5,
+    "accuracy": 0.6,
+    "seconds": 19.28502058982849,
+    "flags": [
+      true,
+      false,
+      true,
+      true,
+      false
+    ],
+    "unpaired_test": "fisher_exact",
+    "unpaired_p": 1.0,
+    "mcnemar_only_condition_correct": 1,
+    "mcnemar_only_baseline_correct": 0,
+    "mcnemar_p": 1.0
+  },
+  "irrelevant": {
+    "correct": 2,
+    "n": 5,
+    "accuracy": 0.4,
+    "seconds": 15.993311405181885,
+    "flags": [
+      false,
+      false,
+      true,
+      true,
+      false
+    ],
+    "unpaired_test": "fisher_exact",
+    "unpaired_p": 1.0,
+    "mcnemar_only_condition_correct": 1,
+    "mcnemar_only_baseline_correct": 1,
+    "mcnemar_p": 1.0
+  }
+}
